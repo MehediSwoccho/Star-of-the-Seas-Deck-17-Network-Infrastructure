@@ -1,0 +1,101 @@
+In Central Router CLI:
+
+
+en
+conf t
+hostname Central_Router
+interface GigabitEthernet0/0/0
+description Link to Server_Farm_Switch
+ip address 192.168.17.30 255.255.255.248
+no shutdown
+exit
+interface GigabitEthernet0/0/1
+description Link to Deck17_Router
+ip address 192.168.17.65 255.255.255.252
+no shutdown
+exit
+ip route 192.168.17.0 255.255.255.240 192.168.17.66   
+ip route 192.168.17.16 255.255.255.248 192.168.17.66  
+ip route 192.168.17.32 255.255.255.224 192.168.17.66  
+
+
+In Backup Router CLI:
+
+
+en
+conf t
+hostname Central_Router_2_Backup
+interface GigabitEthernet0/0/0
+description Link to Server_Farm_Switch
+ip address 192.168.17.29 255.255.255.248
+no shutdown
+exit
+interface GigabitEthernet0/0/1
+description Link to Deck17_Router
+ip address 192.168.17.69 255.255.255.252
+no shutdown
+exit
+ip route 192.168.17.0 255.255.255.240 192.168.17.70
+ip route 192.168.17.16 255.255.255.248 192.168.17.70
+ip route 192.168.17.32 255.255.255.224 192.168.17.70
+
+In Deck'17 router CLI:
+
+en
+conf t
+hostname Deck17_Router
+vlan database
+vlan 10 name COASTAL
+vlan 20 name GUEST
+exit
+interface vlan 10
+description Gateway for Coastal Kitchen
+ip address 192.168.17.14 255.255.255.240
+no shutdown
+exit
+interface vlan 20
+description Gateway for Guest Suites
+ip address 192.168.17.33 255.255.255.224
+no shutdown
+exit
+interface GigabitEthernet0/1/1
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+interface GigabitEthernet0/1/0
+switchport mode access
+switchport access vlan 20
+no shutdown
+exit
+interface GigabitEthernet0/0/2
+description Link to Switch1:Operation
+ip address 192.168.17.17 255.255.255.248
+no shutdown
+exit
+interface GigabitEthernet0/0/0
+description Primary WAN to Central_Router
+ip address 192.168.17.66 255.255.255.252
+no shutdown
+exit
+interface GigabitEthernet0/0/1
+description Backup WAN to Central_Router_2
+ip address 192.168.17.70 255.255.255.252
+no shutdown
+exit
+ip dhcp excluded-address 192.168.17.14
+ip dhcp excluded-address 192.168.17.17
+ip dhcp excluded-address 192.168.17.33
+ip dhcp excluded-address 192.168.17.18 192.168.17.19
+ip dhcp pool GUESTS
+network 192.168.17.32 255.255.255.224
+default-router 192.168.17.33
+dns-server 192.168.17.26
+exit
+ip dhcp pool OPS
+network 192.168.17.16 255.255.255.248
+default-router 192.168.17.17
+dns-server 192.168.17.26
+exit
+ip route 0.0.0.0 0.0.0.0 192.168.17.65
+ip route 0.0.0.0 0.0.0.0 192.168.17.69 10
